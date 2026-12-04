@@ -1,11 +1,12 @@
 # 尋找屹耳的尾巴
 
-[開始遊玩](https://kuoyenai.github.io/yuli-tail-quest/)
+[開啟玉里漫畫小旅行](https://kuoyenai.github.io/yuli-tail-quest/)
 
-搭上開往花蓮玉里的火車，和維尼、小豬一起幫屹耳找尾巴。點擊車廂物件、拖曳滑桿看窗外的風景、幫維尼點一碗玉里麵，最後到玉富自行車道找回粉紅蝴蝶結。
+操控紅衣小熊維尼，沿途聽故事、找線索、翻過二十話漫畫，最後把尾巴送回給屹耳。旅程經過火車車廂、客城鐵橋、玉里老街和玉富自行車道。每話可額外搜尋五枚蜂蜜印章，集齊後會收到一張故事明信片。
 
-遊戲可以用觸控、滑鼠或鍵盤操作。進度儲存在目前的瀏覽器。遊戲關卡由玩家操作推進。
+- 電腦使用左右方向鍵或 A、D 移動，按空白鍵跳躍，靠近標記後按 E 查找。
+- 手機長按螢幕下方的方向鍵行走，點「跳躍」或「查找」互動。
+- 「旅途手記」可以回看線索、明信片和已解鎖的章節，進度會儲存在目前的瀏覽器。
+- 點「音樂」可循環播放背景曲 *Sunlight on the Valley Floor*。
 
-下載 `index.html` 後，可直接用瀏覽器開啟遊玩。圖片、樣式、程式與音效都內建在同一個檔案裡。
-
-場景取材自花蓮玉里，故事與水彩插畫為本遊戲創作。[客城鐵橋](https://www.erv-nsa.gov.tw/zh-tw/travel/check-in) · [玉富自行車道](https://theme.erv-nsa.gov.tw/bike/zh-tw/themes/yufu)
+靜態網站由 `index.html` 和 `valley-theme.mp3` 組成。本站的角色動作與漫畫場景為本遊戲製作。旅遊地標資料可參考[客城鐵橋](https://www.erv-nsa.gov.tw/zh-tw/travel/check-in)及[玉富自行車道](https://theme.erv-nsa.gov.tw/bike/zh-tw/themes/yufu)。
