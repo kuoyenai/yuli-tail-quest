@@ -32,6 +32,7 @@
   .ticket { flex:0 0 177px; padding:8px 12px; border:1px solid #6a5531; background:#f5d781; box-shadow:3px 4px #6f5539; font-weight:850; transform:rotate(3deg); border-radius:5px; text-align:center; }
   .ticket small { display:block; font-size:.73rem; color:#744236; letter-spacing:.13em; }
   .game { border:3px solid var(--ink); border-radius:13px; background:var(--paper); box-shadow:4px 6px 0 #51442d; overflow:hidden; }
+  .game, .game * { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
   .stage-head { display:flex; justify-content:space-between; align-items:center; padding:7px 13px; gap:9px; background:#f3d376; border-bottom:2px solid var(--ink); }
   .stage-head small { color:#713d2d; font-size:.76rem; font-weight:850; margin-right:6px; }
   #chapter-heading { font:900 clamp(1rem,2.5vw,1.4rem)/1.25 var(--serif); letter-spacing:.035em; }
@@ -108,11 +109,11 @@
 </div></header>
 <main class="wrap">
   <section class="hero"><div><p class="hero-kicker">花東鐵道・2D 漫畫冒險</p><h1>尋找屹耳的尾巴</h1><p>跟著小熊維尼，一路走到花蓮玉里。</p></div><div class="ticket" aria-hidden="true"><small>百畝森林 × 花東線</small>花蓮玉里　四站二十話</div></section>
-  <section class="game" aria-label="橫向探索遊戲">
+  <section class="game" id="game" aria-label="橫向探索遊戲">
     <div class="stage-head"><h2 id="chapter-heading"><small id="chapter-number"></small><span id="chapter-name"></span></h2><span id="stamps" class="stamps" aria-label="蜂蜜印章數"></span></div>
     <div class="playfield"><canvas id="stage" aria-label="維尼的 2D 橫向探索場景。請使用左右鍵或下方觸控按鈕。"></canvas><div class="place" id="place"></div></div>
     <progress id="walk-progress" class="progress-track" min="0" max="100" value="0" aria-label="本話路程"></progress>
-    <div class="control-row"><div class="control-group"><button class="key" type="button" data-walk="left" aria-label="往左走">←</button><button class="key" type="button" data-walk="right" aria-label="往右走">→</button></div>
+    <div class="control-row" id="game-controls"><div class="control-group"><button class="key" type="button" data-walk="left" aria-label="往左走">←</button><button class="key" type="button" data-walk="right" aria-label="往右走">→</button></div>
       <div class="keys" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> 移動</span><span><kbd>空白鍵</kbd> 跳躍</span><span><kbd>E</kbd> 查找</span></div>
       <div class="control-group"><button class="key" id="jump" type="button">跳躍</button><button class="key go" id="interact" type="button">查找</button></div></div>
     <div class="status" id="status" role="status"></div>
@@ -407,7 +408,7 @@ function readProgress() {
   const limit = firstUnsolved < 0 ? chapters.length - 1 : firstUnsolved;
   const index = Number.isInteger(stored?.index) ? Math.max(0, Math.min(limit, stored.index)) : 0;
   const volume = Number.isFinite(stored?.volume) ? Math.max(0, Math.min(1, stored.volume)) : .35;
-  return { records, index, volume };
+  return { records, index, volume, musicMuted: stored?.musicMuted === true };
 }
 
 const progress = readProgress();
@@ -938,6 +939,9 @@ document.addEventListener('keydown', event => {
 document.addEventListener('keyup', event => held.delete(directionFor(event.code)));
 window.addEventListener('blur', stopInputs);
 window.addEventListener('pagehide', save);
+for (const event of ['contextmenu', 'selectstart']) {
+  $('game').addEventListener(event, input => input.preventDefault());
+}
 document.querySelectorAll('[data-walk]').forEach(button => {
   const direction = button.dataset.walk;
   button.addEventListener('pointerdown', event => {
@@ -981,17 +985,37 @@ $('volume').addEventListener('input', () => {
   theme.volume = progress.volume;
   save();
 });
-$('music').addEventListener('click', async () => {
-  musicOn = !musicOn;
+async function playMusic() {
+  if (musicOn) return;
+  musicOn = true;
   syncMusic();
-  if (!musicOn) { theme.pause(); return; }
   if (!theme.getAttribute('src')) theme.src = ASSETS.music;
   try { await theme.play(); }
   catch (error) {
     if (!musicOn || error.name === 'AbortError') return;
     musicOn = false;
     syncMusic();
-    $('status').textContent = '背景音樂暫時無法播放，可再點一次音樂重試。';
+    if (error.name !== 'NotAllowedError') $('status').textContent = '背景音樂暫時無法播放，可再點一次音樂重試。';
+  }
+}
+
+function startMusicOnTap(event) {
+  if (!event.isTrusted || progress.musicMuted || event.target.closest?.('#music')) return;
+  void playMusic();
+}
+
+document.addEventListener('click', startMusicOnTap, { capture: true });
+// The hold controls prevent default pointer actions, which can swallow a touch-generated click.
+$('game-controls').addEventListener('touchend', startMusicOnTap, { passive: true });
+$('music').addEventListener('click', () => {
+  progress.musicMuted = musicOn;
+  save();
+  if (musicOn) {
+    theme.pause();
+    musicOn = false;
+    syncMusic();
+  } else {
+    void playMusic();
   }
 });
 
