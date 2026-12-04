@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#f5ecd7">
 <meta name="description" content="操控小熊維尼，沿著花東鐵道前往玉里。步行探索二十話漫畫故事，幫屹耳找回尾巴。">
 <title>尋找屹耳的尾巴｜玉里漫畫小旅行</title>
+<script>if (new URLSearchParams(location.search).get('comic') === '1') document.documentElement.dataset.reader = 'on';</script>
 <style>
   :root { color-scheme: light; --ink:#2d3028; --cream:#faf2dc; --paper:#fff9eb; --yellow:#f4c752; --red:#9b392f; --green:#35554a; --edge:#a8986c; --serif:'Noto Serif TC','Songti TC','PMingLiU',serif; }
   * { box-sizing:border-box; } [hidden] { display:none !important; }
+  :root[data-reader='on'] #game-main { display:none; }
   body { margin:0; min-width:280px; background:radial-gradient(circle at 88% 1%,#f9dda6,transparent 36%),radial-gradient(#a1844322 1px,transparent 1px),var(--cream); background-size:auto,7px 7px,auto; color:var(--ink); font:1rem/1.5 system-ui,-apple-system,'Microsoft JhengHei',sans-serif; }
   button,input { font:inherit; } button { touch-action:manipulation; cursor:pointer; color:inherit; } button:disabled { cursor:default; }
   :focus-visible { outline:3px solid #a33647; outline-offset:4px; }
@@ -22,6 +24,7 @@
   .plain,.primary,.choice { min-height:43px; padding:7px 13px; border:2px solid var(--ink); background:#fff9e8; border-radius:8px; box-shadow:2px 3px 0 var(--ink); font-weight:800; }
   .plain:hover,.choice:hover { background:#fce4a6; }
   .top .plain { background:transparent; box-shadow:none; border:1px solid #9b8d65; min-height:40px; white-space:nowrap; font-size:.85rem; }
+  a.plain,a.primary { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; color:inherit; }
   .top .plain[aria-pressed='true'] { background:#f5d977; border-color:#735122; }
   .music input { width:69px; min-height:36px; accent-color:var(--green); }
   .primary { background:var(--yellow); } .primary:hover { background:#ffda70; }
@@ -31,6 +34,8 @@
   .hero p:last-child { color:#625b43; margin-top:4px; font-size:.95rem; }
   .ticket { flex:0 0 177px; padding:8px 12px; border:1px solid #6a5531; background:#f5d781; box-shadow:3px 4px #6f5539; font-weight:850; transform:rotate(3deg); border-radius:5px; text-align:center; }
   .ticket small { display:block; font-size:.73rem; color:#744236; letter-spacing:.13em; }
+  .hero-tools { display:flex; align-items:center; justify-content:end; gap:15px; }
+  .hero-tools .primary { white-space:nowrap; }
   .game { border:3px solid var(--ink); border-radius:13px; background:var(--paper); box-shadow:4px 6px 0 #51442d; overflow:hidden; }
   .game, .game * { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
   .stage-head { display:flex; justify-content:space-between; align-items:center; padding:7px 13px; gap:9px; background:#f3d376; border-bottom:2px solid var(--ink); }
@@ -127,9 +132,40 @@
   .arc-title { margin:10px 0 6px; color:#763e2d; font-weight:900; }
   .win-card { padding:12px; border:2px dashed #a45f40; background:#f9e9b5; text-align:center; margin:10px 0; }
   .muted { color:#685d45; font-size:.9rem; }
+  .reader { padding:20px 0 26px; }
+  .reader-head { display:flex; justify-content:space-between; align-items:end; gap:14px; margin-bottom:13px; }
+  .reader-head h1 { font-size:clamp(1.9rem,4vw,3.35rem); }
+  .reader-chapter { display:flex; flex-direction:column; align-items:start; gap:3px; font-size:.81rem; color:#5e5036; font-weight:800; }
+  .reader-chapter select { max-width:240px; min-height:40px; padding:4px 23px 4px 8px; border:1px solid #a38958; border-radius:7px; background:#fff5d7; color:inherit; font:inherit; }
+  .reader-canvas { position:relative; isolation:isolate; perspective:1600px; background:#b18c50; border:2px solid #654731; border-radius:12px; padding:5px; box-shadow:0 5px #9d7a49,0 8px #6b4930; touch-action:pan-y pinch-zoom; }
+  .reader-paper { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); min-height:clamp(330px,42vw,510px); gap:0; border-radius:8px; overflow:hidden; background:#fffaeb; border:1px solid #bda675; }
+  .reader-paper::after { content:''; position:absolute; width:26px; height:100%; left:calc(50% - 13px); top:0; background:linear-gradient(90deg,transparent,#815b393b 49%,#573d4559 50%,#d6b87538 53%,transparent); pointer-events:none; }
+  .reader-figure { margin:0; position:relative; overflow:hidden; align-self:stretch; min-height:100%; display:grid; }
+  .reader-figure img { display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:cover; object-position:center; user-select:none; -webkit-touch-callout:none; }
+  .reader-writing { position:relative; padding:clamp(13px,3vw,30px); display:flex; flex-direction:column; justify-content:center; background:radial-gradient(#9c795017 1px,transparent 1px),linear-gradient(90deg,#fff2d7,#fffaf0 23%); background-size:6px 6px,auto; }
+  .reader-writing h2 { font:900 clamp(1.4rem,3.5vw,2.3rem)/1.23 var(--serif); padding-bottom:7px; letter-spacing:.035em; }
+  .reader-writing p { line-height:1.75; }
+  .reader-writing p + p { margin-top:9px; }
+  .reader-kicker { font-size:.79rem; font-weight:900; letter-spacing:.13em; color:#8a3f2c; margin-bottom:5px; }
+  .reader-quote { padding:7px 9px; border-left:3px solid #d19850; background:#f7e9c9; border-radius:5px; }
+  .reader-quote strong,.comic-dialogues strong { color:#833a31; font-size:.83rem; font-weight:850; }
+  .comic-dialogues { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
+  .comic-dialogues li { display:grid; grid-template-columns:clamp(47px,6vw,78px) minmax(0,1fr); align-items:start; gap:8px; padding:6px; border:1px solid #d7bc82; border-radius:8px; background:#f9eccb; }
+  .comic-dialogues img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border:1px solid #ceb183; border-radius:6px; }
+  .comic-dialogues p { font-size:.9rem; line-height:1.45; }
+  .reader-controls { display:flex; flex-wrap:wrap; gap:7px 10px; align-items:center; justify-content:center; padding:0 3px; margin:15px 0 0; }
+  .reader-controls button:disabled { border-color:#ab9872; color:#786b50; background:#f0e3c5; box-shadow:none; }
+  .reader-control-count { min-width:7.5em; text-align:center; color:#624c34; font-weight:850; font-size:.91rem; }
+  .reader-autoplay[aria-pressed='true'] { background:#f5d477; }
+  .reader-subline { text-align:center; font-size:.81rem; color:#63543b; margin-top:8px; }
+  .reader-turn { position:absolute; inset:5px; transform-origin:left center; animation:turn-forward .47s ease-in-out forwards; z-index:2; pointer-events:none; backface-visibility:hidden; }
+  .reader-turn.turn-back { transform-origin:right center; animation-name:turn-back; }
+  @keyframes turn-forward { from { transform:rotateY(0); box-shadow:0 0 0 #5d462522; opacity:1; } to { transform:rotateY(-92deg); box-shadow:12px 5px 26px #5d462569; opacity:.1; } }
+  @keyframes turn-back { from { transform:rotateY(0); box-shadow:0 0 0 #5d462522; opacity:1; } to { transform:rotateY(92deg); box-shadow:-12px 5px 26px #5d462569; opacity:.1; } }
   .sr { position:absolute; height:1px; width:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
   @media (max-width:750px) {
     .wrap { width:calc(100% - 26px); } .hero { padding:16px 0 13px; } .ticket { display:none; }
+    .hero { flex-wrap:wrap; gap:8px; } .hero-tools .primary { min-height:35px; padding:4px 9px; font-size:.85rem; }
     .keys { display:none; } .below { grid-template-columns:1fr; gap:8px; margin-top:12px; }
     .map { padding:8px 11px; } .bubble { padding:9px 11px; }
     .top-row { min-height:53px; } .top-actions,.music { gap:5px; } .logo { font-size:.97rem; letter-spacing:.045em; }
@@ -141,6 +177,20 @@
     .book-leaf { padding:8px 8px 10px; }
     .book-buttons .plain,.book-buttons .primary { padding-inline:8px; font-size:.88rem; }
     .clue-detail { gap:11px; }
+    .reader { padding-top:12px; }
+    .reader-head { flex-wrap:wrap; gap:8px; }
+    .reader-chapter { flex-direction:row; align-items:center; gap:5px; }
+    .reader-chapter select { min-height:36px; max-width:min(210px,65vw); }
+    .reader-paper { display:block; min-height:0; }
+    .reader-paper::after { left:0; width:12px; background:linear-gradient(90deg,#6c493c42,transparent); }
+    .reader-figure { aspect-ratio:1.65; min-height:0; border-bottom:1px solid #c8ad77; }
+    .reader-paper.panel-clues .reader-figure { aspect-ratio:2.5; }
+    .reader-writing { padding:9px 12px 12px; }
+    .reader-writing p { font-size:.91rem; line-height:1.56; }
+    .reader-writing .reader-kicker { font-size:.74rem; }
+    .reader-controls { position:sticky; bottom:0; z-index:4; background:#f8eed8f5; padding:6px 0 calc(6px + env(safe-area-inset-bottom)); margin-top:10px; }
+    .reader-controls .plain,.reader-controls .primary { padding:5px 7px; font-size:.86rem; }
+    .reader-control-count { min-width:4em; font-size:.8rem; }
   }
   @media (max-width:362px) { .wrap { width:calc(100% - 20px); } .logo span { display:none; } .logo { font-size:.91rem; } .stage-head { padding-inline:7px; } .stage-head small { font-size:.69rem; } .music input { width:43px; } }
   @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
@@ -152,10 +202,11 @@
   <div class="top-actions">
     <div class="music"><button id="music" class="plain" type="button" aria-pressed="false">♫ 音樂關</button><label for="volume" class="sr">背景音樂音量</label><input id="volume" type="range" min="0" max="100" value="35" hidden></div>
     <button class="plain" id="journal" type="button">旅途手記</button>
+    <a class="plain" href="?" id="return-game" hidden>去玩遊戲</a>
   </div>
 </div></header>
-<main class="wrap">
-  <section class="hero"><div><p class="hero-kicker">花東鐵道・2D 漫畫冒險</p><h1>尋找屹耳的尾巴</h1><p>跟著小熊維尼，一路走到花蓮玉里。</p></div><div class="ticket" aria-hidden="true"><small>百畝森林 × 花東線</small>花蓮玉里　四站二十話</div></section>
+<main class="wrap" id="game-main">
+  <section class="hero"><div><p class="hero-kicker">花東鐵道・2D 漫畫冒險</p><h1>尋找屹耳的尾巴</h1><p>跟著小熊維尼，一路走到花蓮玉里。</p></div><div class="hero-tools"><div class="ticket" aria-hidden="true"><small>百畝森林 × 花東線</small>花蓮玉里　四站二十話</div><a class="primary" href="?comic=1">直接看漫畫</a></div></section>
   <section class="game" id="game" aria-label="橫向探索遊戲">
     <div class="stage-head"><h2 id="chapter-heading"><small id="chapter-number"></small><span id="chapter-name"></span></h2><span id="stamps" class="stamps" aria-label="蜂蜜印章數"></span></div>
     <div class="playfield"><canvas id="stage" aria-label="維尼的 2D 橫向探索場景。請使用左右鍵或下方觸控按鈕。"></canvas><div class="place" id="place"></div></div>
@@ -168,6 +219,17 @@
   <div class="below"><section class="bubble" aria-label="本話故事"><p><strong id="speaker"></strong><span id="opening"></span></p></section><nav class="map" aria-label="玉里尋尾路線"><h2>玉里尋尾路線</h2><ol id="route"></ol></nav></div>
   <section class="clue-shelf" aria-labelledby="clue-title"><div class="shelf-head"><h2 id="clue-title">本話線索</h2><button id="read-story" class="plain" type="button" hidden>重讀本話故事書</button></div><ul class="clue-cards" id="clue-cards"></ul></section>
   <footer><span>解開謎題就能翻閱故事書。蜂蜜印章可解鎖加頁明信片。</span><span><a href="https://www.erv-nsa.gov.tw/zh-tw/travel/check-in" target="_blank" rel="noopener noreferrer">客城鐵橋</a> · <a href="https://theme.erv-nsa.gov.tw/bike/zh-tw/themes/yufu" target="_blank" rel="noopener noreferrer">玉富自行車道</a></span></footer>
+</main>
+<main class="wrap reader" id="reader" hidden>
+  <header class="reader-head"><div><p class="hero-kicker">百畝森林・花東漫畫翻頁書</p><h1>尋找屹耳的尾巴</h1></div><label class="reader-chapter" for="reader-chapter">跳到章節 <select id="reader-chapter"></select></label></header>
+  <div class="reader-canvas" id="reader-canvas"><article class="reader-paper" id="reader-page"></article></div>
+  <nav class="reader-controls" aria-label="漫畫翻頁">
+    <button class="plain" type="button" id="reader-prev">上一頁</button>
+    <span class="reader-control-count" id="reader-position" role="status"></span>
+    <button class="primary" type="button" id="reader-next">下一頁</button>
+    <button class="plain reader-autoplay" type="button" id="reader-auto" aria-pressed="false">自動翻頁</button>
+  </nav>
+  <p class="reader-subline">也可以左右滑動書頁，或用鍵盤方向鍵翻頁。</p>
 </main>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title"></h2><button id="close-dialog" class="dialog-close" type="button" aria-label="關閉視窗">×</button></div><div class="dialog-body" id="dialog-body"></div></dialog>
 <audio id="theme" preload="none" loop></audio>
@@ -477,6 +539,178 @@ const comparisonPuzzles = {
   17: ['哪兩張木牌代表在橋上碰面的兩邊？', [0, 1], '淡綠指向歐亞板塊，淡藍指向菲律賓海板塊。兩個方向會碰在一起。'],
 };
 
+function openReader(reducedMotion, query) {
+  const reader = document.getElementById('reader');
+  const canvas = document.getElementById('reader-canvas');
+  const paper = document.getElementById('reader-page');
+  const select = document.getElementById('reader-chapter');
+  const next = document.getElementById('reader-next');
+  const previous = document.getElementById('reader-prev');
+  const automatic = document.getElementById('reader-auto');
+  const position = document.getElementById('reader-position');
+  const total = chapters.length * 3 + 1;
+  const storageKey = 'yuli-picture-book-page-v1';
+  let page = 0;
+  let turning;
+  let timeout;
+  let auto = false;
+  let swipe;
+  let readingLength = 0;
+
+  function tag(name, content, className) {
+    const node = document.createElement(name);
+    if (className) node.className = className;
+    if (content) node.textContent = content;
+    return node;
+  }
+
+  function chapterIndex() { return Math.floor((page - 1) / 3); }
+
+  function illustration(source, alt) {
+    const picture = tag('img');
+    picture.src = source;
+    picture.alt = alt;
+    picture.draggable = false;
+    return picture;
+  }
+
+  function fitPage(number) { return Math.max(0, Math.min(total - 1, Math.trunc(number) || 0)); }
+
+  function restorePage() {
+    const requested = query.get('page');
+    if (requested !== null) return fitPage(Number(requested) - 1);
+    try { return fitPage(Number(localStorage.getItem(storageKey))); }
+    catch { return 0; }
+  }
+
+  function show() {
+    const index = chapterIndex();
+    const part = page > 0 ? (page - 1) % 3 : 0;
+    const story = chapters[index];
+    const [openingArt, endingArt, passage] = bookPages[index] || [0, 0, ''];
+    const art = part === 0 ? openingArt : endingArt;
+    paper.classList.toggle('panel-clues', part === 1);
+
+    const visual = tag('figure', null, 'reader-figure');
+    visual.append(illustration(ASSETS.books[art], bookArtAlts[art]));
+    const writing = tag('div', null, 'reader-writing');
+    const title = tag('h2', story?.title || '搭上開往玉里的火車');
+    title.tabIndex = -1;
+    const label = index < 0 ? '翻頁書封面' : `第 ${index + 1} 話・${districts[Math.floor(index / 5)]}`;
+    writing.append(tag('p', label, 'reader-kicker'), title);
+
+    if (index < 0) {
+      writing.append(tag('p', '屹耳的粉紅蝴蝶結飛出了車窗。維尼和小豬要穿過紅鐵橋、走進玉里老街，跟著沿途的朋友把尾巴找回來。'));
+      writing.append(tag('p', '從火車上的第一張相片，讀到寫給旅人的最後一張明信片。', 'muted'));
+    } else if (part === 0) {
+      const quote = tag('p', null, 'reader-quote');
+      quote.append(tag('strong', story.opening[0]), document.createElement('br'), story.opening[1]);
+      writing.append(quote, tag('p', passage));
+    } else if (part === 1) {
+      const clues = tag('ul', null, 'comic-dialogues');
+      story.clues.forEach(([object, speaker, line], clue) => {
+        const cell = tag('li');
+        const words = tag('p');
+        words.append(tag('strong', `${speaker}・${object}`), document.createElement('br'), line);
+        cell.append(illustration(ASSETS.clues[index * 3 + clue], `${object}插畫`), words);
+        clues.append(cell);
+      });
+      writing.append(clues);
+    } else {
+      writing.append(tag('p', story.ending));
+      writing.append(tag('p', story.extra, 'reader-quote'));
+    }
+    paper.replaceChildren(visual, writing);
+    readingLength = writing.textContent.length;
+    position.textContent = `${page + 1} / ${total}`;
+    select.value = String(index);
+    previous.disabled = page === 0;
+    next.disabled = page === total - 1;
+    next.textContent = page === 0 ? '打開故事' : '下一頁';
+    automatic.disabled = page === total - 1;
+    return title;
+  }
+
+  function schedule() {
+    clearTimeout(timeout);
+    if (!auto || document.hidden || page === total - 1) return;
+    const delay = Math.min(31000, Math.max(7500, 3000 + readingLength * 115));
+    timeout = setTimeout(() => turn(page + 1, false), delay);
+  }
+
+  function setAuto(enabled) {
+    auto = enabled;
+    automatic.setAttribute('aria-pressed', String(enabled));
+    automatic.textContent = enabled ? '暫停翻頁' : '自動翻頁';
+    schedule();
+  }
+
+  function turn(target, manual = true) {
+    if (target === page || target < 0 || target >= total) return;
+    turning?.remove();
+    if (!reducedMotion.matches) {
+      const sheet = paper.cloneNode(true);
+      sheet.removeAttribute('id');
+      sheet.setAttribute('aria-hidden', 'true');
+      sheet.classList.add('reader-turn');
+      if (target < page) sheet.classList.add('turn-back');
+      sheet.inert = true;
+      sheet.addEventListener('animationend', () => sheet.remove(), { once: true });
+      canvas.append(sheet);
+      turning = sheet;
+    }
+    page = target;
+    const title = show();
+    try { localStorage.setItem(storageKey, String(page)); } catch { /* Continue reading without a saved page. */ }
+    if (manual) {
+      title.focus({ preventScroll: true });
+      if (canvas.getBoundingClientRect().top < 0) canvas.scrollIntoView({ block: 'start' });
+    }
+    if (page === total - 1) setAuto(false);
+    else schedule();
+  }
+
+  const cover = tag('option', '封面');
+  cover.value = '-1';
+  select.append(cover, ...chapters.map(({ title }, index) => {
+    const option = tag('option', `第 ${index + 1} 話 ${title}`);
+    option.value = String(index);
+    return option;
+  }));
+  select.addEventListener('change', () => turn(Number(select.value) < 0 ? 0 : Number(select.value) * 3 + 1));
+  next.addEventListener('click', () => turn(page + 1));
+  previous.addEventListener('click', () => turn(page - 1));
+  automatic.addEventListener('click', () => setAuto(!auto));
+  document.addEventListener('visibilitychange', schedule);
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input, select, textarea')) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      turn(page + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+  canvas.addEventListener('touchstart', event => {
+    swipe = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  canvas.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+  canvas.addEventListener('touchend', event => {
+    const end = event.changedTouches[0];
+    if (!swipe || !end) return;
+    const x = end.clientX - swipe.clientX;
+    const y = end.clientY - swipe.clientY;
+    swipe = null;
+    if (Math.abs(x) > 55 && Math.abs(x) > Math.abs(y) * 1.4) turn(page + (x < 0 ? 1 : -1));
+  }, { passive: true });
+
+  page = restorePage();
+  document.getElementById('game-main').hidden = true;
+  document.getElementById('journal').hidden = true;
+  document.getElementById('return-game').hidden = false;
+  reader.hidden = false;
+  document.title = '尋找屹耳的尾巴｜漫畫翻頁書';
+  show();
+}
+
 const $ = id => document.getElementById(id);
 const canvas = $('stage');
 const ctx = canvas.getContext('2d');
@@ -487,6 +721,9 @@ const RANGE = 100;
 const STAMPS = 5;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey = 'yuli-comic-progress-v2';
+const audioStorageKey = 'yuli-comic-audio-v1';
+const query = new URLSearchParams(location.search);
+const reading = query.get('comic') === '1';
 const dialog = $('dialog');
 const body = $('dialog-body');
 const theme = $('theme');
@@ -497,7 +734,9 @@ const stops = ['火車車廂', '客城鐵橋', '玉里老街', '玉富車道'];
 
 function readProgress() {
   let stored;
+  let sound;
   try { stored = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Play without storage. */ }
+  try { sound = JSON.parse(localStorage.getItem(audioStorageKey)); } catch { /* Use the previous preference. */ }
   const records = chapters.map((_, index) => {
     const item = stored?.records?.[index];
     return {
@@ -510,13 +749,22 @@ function readProgress() {
   const firstUnsolved = records.findIndex(item => !item.solved);
   const limit = firstUnsolved < 0 ? chapters.length - 1 : firstUnsolved;
   const index = Number.isInteger(stored?.index) ? Math.max(0, Math.min(limit, stored.index)) : 0;
-  const volume = Number.isFinite(stored?.volume) ? Math.max(0, Math.min(1, stored.volume)) : .35;
-  return { records, index, volume, musicMuted: stored?.musicMuted === true };
+  const preferences = sound || stored;
+  const volume = Number.isFinite(preferences?.volume) ? Math.max(0, Math.min(1, preferences.volume)) : .35;
+  return { records, index, volume, musicMuted: preferences?.musicMuted === true };
 }
 
 const progress = readProgress();
 function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch { /* Play without storage. */ }
+  if (reading) return;
+  const { records, index } = progress;
+  try { localStorage.setItem(storageKey, JSON.stringify({ records, index })); } catch { /* Play without storage. */ }
+}
+
+function saveAudio() {
+  const { volume, musicMuted } = progress;
+  try { localStorage.setItem(audioStorageKey, JSON.stringify({ volume, musicMuted })); }
+  catch { /* Music controls remain usable without storage. */ }
 }
 
 function getImage(source) {
@@ -1237,7 +1485,7 @@ function animate(time) {
 
 const directionFor = code => code === 'ArrowLeft' || code === 'KeyA' ? 'left' : code === 'ArrowRight' || code === 'KeyD' ? 'right' : '';
 document.addEventListener('keydown', event => {
-  if (dialog.open || event.target instanceof HTMLInputElement || event.metaKey || event.altKey || event.ctrlKey) return;
+  if (reading || dialog.open || event.target instanceof HTMLInputElement || event.metaKey || event.altKey || event.ctrlKey) return;
   const direction = directionFor(event.code);
   if (direction) {
     event.preventDefault();
@@ -1298,7 +1546,7 @@ $('volume').value = Math.round(progress.volume * 100);
 $('volume').addEventListener('input', () => {
   progress.volume = Number($('volume').value) / 100;
   theme.volume = progress.volume;
-  save();
+  saveAudio();
 });
 async function playMusic() {
   if (musicOn) return;
@@ -1324,7 +1572,7 @@ document.addEventListener('click', startMusicOnTap, { capture: true });
 $('game-controls').addEventListener('touchend', startMusicOnTap, { passive: true });
 $('music').addEventListener('click', () => {
   progress.musicMuted = musicOn;
-  save();
+  saveAudio();
   if (musicOn) {
     theme.pause();
     musicOn = false;
@@ -1334,10 +1582,16 @@ $('music').addEventListener('click', () => {
   }
 });
 
-loadChapter(progress.index);
-resize();
-new ResizeObserver(resize).observe(canvas);
-requestAnimationFrame(animate);
+if (reading) {
+  openReader(reducedMotion, query);
+} else {
+  // Keep the original music preference when migrating existing game saves.
+  saveAudio();
+  loadChapter(progress.index);
+  resize();
+  new ResizeObserver(resize).observe(canvas);
+  requestAnimationFrame(animate);
+}
 
 })();
 </script>
