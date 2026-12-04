@@ -61,6 +61,11 @@
   .bubble,.map { background:#fff8e7; border:2px solid var(--ink); box-shadow:2px 3px #c1ad7d; border-radius:12px; padding:12px 15px; }
   .bubble strong { color:#8c302b; font-size:.84rem; margin-right:6px; }
   .bubble p { font-size:.94rem; }
+  .chapter-opening { display:grid; grid-template-columns:minmax(124px,28%) minmax(0,1fr); gap:11px; align-items:center; }
+  .chapter-art-button { display:block; width:100%; padding:3px; background:#fff8e8; border:1px solid #be9f69; border-radius:6px; }
+  .chapter-art-button:hover { border-color:#815637; background:#f5ddaa; }
+  .chapter-art-button img { display:block; width:100%; height:auto; object-fit:contain; }
+  .chapter-art-button span { display:block; text-align:center; padding-top:2px; color:#60452e; font-weight:850; font-size:.75rem; }
   .map h2 { font-size:.85rem; margin-bottom:5px; }
   .map ol { display:flex; justify-content:space-between; gap:7px; margin:0; padding:0; list-style:none; }
   .map li { flex:1; min-width:0; border-top:4px solid #d6c99f; padding-top:3px; font-size:.72rem; font-weight:800; color:#62583f; }
@@ -70,6 +75,7 @@
   .shelf-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px 12px; margin-bottom:8px; }
   .shelf-head h2 { font:900 1.1rem/1.3 var(--serif); }
   .shelf-head .plain { min-height:34px; padding:3px 9px; font-size:.82rem; box-shadow:none; }
+  .shelf-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   .clue-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; list-style:none; padding:0; margin:0; }
   .clue-card { display:flex; align-items:center; gap:8px; width:100%; min-height:61px; padding:5px 9px 5px 5px; background:#fcf0d0; border:1px solid #c1a975; border-radius:8px; font-size:.86rem; font-weight:800; text-align:left; }
   .clue-card:hover:not(:disabled) { background:#fae4aa; }
@@ -125,6 +131,16 @@
   .book-buttons { margin-top:12px; }
   .book-buttons .primary,.book-buttons .plain { margin:0; }
   .book-folio { margin-left:auto; color:#6a5b40; font-size:.8rem; white-space:nowrap; }
+  .observation-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:11px 0 7px; }
+  .observation-choices .choice { font-size:.91rem; text-align:center; }
+  .game-illustrated-note { display:flex; align-items:center; gap:9px; }
+  .game-illustrated-note img { flex:none; width:56px; height:auto; object-fit:contain; }
+  .game-illustrated-note p { min-width:0; }
+  .album-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:10px 0 0; padding:0; list-style:none; }
+  .album-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; height:100%; min-height:76px; padding:5px; border:1px solid #c0a779; border-radius:6px; background:#fff2d2; text-align:center; font-size:.82rem; font-weight:800; }
+  .album-card:not(:disabled):hover { background:#f9e1a6; }
+  .album-card:disabled { border-style:dashed; color:#695e45; }
+  .album-card img { width:100%; height:auto; object-fit:contain; }
   .chapter-list { list-style:none; margin:0 0 15px; padding:0; display:grid; gap:7px; }
   .chapter-list button { width:100%; display:flex; align-items:center; justify-content:space-between; gap:9px; box-shadow:none; border-width:1px; text-align:left; font-size:.92rem; }
   .chapter-list button[aria-current='true'] { background:#ffe197; border-color:#6a4930; }
@@ -169,6 +185,10 @@
     .hero { flex-wrap:wrap; gap:8px; } .hero-tools .primary { min-height:35px; padding:4px 9px; font-size:.85rem; }
     .keys { display:none; } .below { grid-template-columns:1fr; gap:8px; margin-top:12px; }
     .map { padding:8px 11px; } .bubble { padding:9px 11px; }
+    .chapter-opening { grid-template-columns:minmax(76px,27%) minmax(0,1fr); gap:8px; }
+    .chapter-art-button span { font-size:.69rem; }
+    .observation-choices { grid-template-columns:1fr; }
+    .album-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .top-row { min-height:53px; } .top-actions,.music { gap:5px; } .logo { font-size:.97rem; letter-spacing:.045em; }
     .top .plain { padding:5px 7px; } .logo span { width:27px; height:27px; }
     canvas { height:clamp(222px,62vw,343px); }
@@ -218,9 +238,9 @@
       <div class="control-group"><button class="key" id="jump" type="button">跳躍</button><button class="key go" id="interact" type="button">查找</button></div></div>
     <div class="status" id="status" role="status"></div>
   </section>
-  <div class="below"><section class="bubble" aria-label="本話故事"><p><strong id="speaker"></strong><span id="opening"></span></p></section><nav class="map" aria-label="玉里尋尾路線"><h2>玉里尋尾路線</h2><ol id="route"></ol></nav></div>
-  <section class="clue-shelf" aria-labelledby="clue-title"><div class="shelf-head"><h2 id="clue-title">本話線索</h2><button id="read-story" class="plain" type="button" hidden>重讀本話故事書</button></div><ul class="clue-cards" id="clue-cards"></ul></section>
-  <footer><span>解開謎題就能翻閱故事書。蜂蜜印章可解鎖加頁明信片。</span><span><a href="https://www.erv-nsa.gov.tw/zh-tw/travel/check-in" target="_blank" rel="noopener noreferrer">客城鐵橋</a> · <a href="https://theme.erv-nsa.gov.tw/bike/zh-tw/themes/yufu" target="_blank" rel="noopener noreferrer">玉富自行車道</a></span></footer>
+  <div class="below"><section class="bubble chapter-opening" aria-label="本話故事"><button id="read-opening" class="chapter-art-button" type="button"><img id="chapter-art" alt="" decoding="async"><span>看開場插畫</span></button><p><strong id="speaker"></strong><span id="opening"></span></p></section><nav class="map" aria-label="玉里尋尾路線"><h2>玉里尋尾路線</h2><ol id="route"></ol></nav></div>
+  <section class="clue-shelf" aria-labelledby="clue-title"><div class="shelf-head"><h2 id="clue-title">本話線索</h2><div class="shelf-buttons"><button id="open-album" class="plain" type="button">旅途相簿</button><button id="read-story" class="plain" type="button" hidden>重讀本話故事書</button></div></div><ul class="clue-cards" id="clue-cards"></ul></section>
+  <footer><span>在插畫觀察站找出畫中的細節，就能把插畫收進相簿。</span><span><a href="https://www.erv-nsa.gov.tw/zh-tw/travel/check-in" target="_blank" rel="noopener noreferrer">客城鐵橋</a> · <a href="https://theme.erv-nsa.gov.tw/bike/zh-tw/themes/yufu" target="_blank" rel="noopener noreferrer">玉富自行車道</a></span></footer>
 </main>
 <main class="wrap reader" id="reader" hidden>
   <header class="reader-head"><div><p class="hero-kicker">百畝森林・花東漫畫翻頁書</p><h1>尋找屹耳的尾巴</h1></div><label class="reader-chapter" for="reader-chapter">跳到章節 <select id="reader-chapter"></select></label></header>
@@ -538,27 +558,31 @@ const flipScenes = [
   [12, 34], [35, 36], [37, 3], [38, 39], [40, 13],
 ];
 
-const bookPages = [
-  [0, 6, '維尼把四隻腳的椅子搬到窗旁，自己卻只坐了半張。屹耳說，他每次擔心一件事，就會盯著那件事應該在的地方。於是維尼請他一起看窗外，兩人看見了原先都沒注意到的光。'],
-  [5, 7, '小豬用指頭敲了三下車票，替每一幅畫留出一點空白。「我們說得快，風也跑得快。圖和圖之間，說不定剛好藏著蝴蝶結。」屹耳第一次覺得，不知道下一站會發生什麼，也可以令人開心。'],
-  [4, 1, '有一陣子大家都不說話。海的藍、隧道的褐、稻田的綠，在同一張紙上接了起來。維尼發現窗外跑得很快，自己卻可以慢慢看。他替最後一格畫了兩座山，也記下了坐在窗旁的朋友。'],
-  [7, 8, '阿姨把信封放進維尼的手心，待他握穩才把手鬆開。「如果白鷺鷥問我什麼時候回來，你就說，等稻子再黃一點。」信裡是阿姨用三個下午畫完的田景，她還記得白鷺鷥最常走過哪一塊田。'],
-  [6, 1, '車掌回到車頭前，替大家把窗簾往旁邊拉開。原來同一扇窗能裝下海，也能裝下山脈和紅鐵橋。小豬趕緊往手記上多加一格，專門畫大家一起擠在窗前的樣子。'],
-  [8, 1, '白鷺鷥讀信讀到一半，踮腳望向你們來的方向。信裡說稻田貼在山腳，就像一塊曬得暖暖的拼布。屹耳順著牠目光看去，終於明白牠為什麼願意沿田埂一直陪他找。'],
-  [1, 8, '小豬把手掌放在欄杆上，摸到火車過去時留下的震動。等火車走遠，橋洞底下又傳來水聲。那三聲回音原先聽起來很像，仔細聽卻各有去處，好像每一位朋友說起玉里，都記得不同的角落。'],
-  [9, 1, '風車裝好的那一刻，叔叔舉高了手，把風車轉給小豬看。小豬原先想讓它轉得很快，後來覺得慢一點也好，這樣才看得清每片葉子的顏色。他們把手放低，一起等下一陣風。'],
-  [9, 2, '明信片的角落磨白了，畫碗的藍色倒很清楚。維尼想，也許有些地址是用鼻子記的。小豬說，自己記得的是店門前椅腳上的一點紅漆。兩個人循各自記得的方向，最後走到同一條街。'],
-  [8, 11, '陽光斜下來，路上的三道影子被拉得很長。屹耳發現自己的影子每走一步都還跟著他，便原諒了那條跑得更遠的尾巴。維尼替他按住站牌下那張紙，好讓他把最後一行慢慢念完。'],
-  [2, 10, '常來的客人把小凳子讓給了屹耳，說自己站著喝湯也很好。維尼一邊替小豬撕開免洗筷的紙套，一邊看老闆的湯勺在碗間忙。當每個人都捧到一點溫熱的東西，屹耳決定等大家吃完再繼續找。'],
-  [11, 2, '花店阿姨把花盆移到不曬的地方，請維尼也把鼻子湊過來。小豬忽然想起列車裡聞到的青草味，原來到了一座陌生的城鎮，也能遇見早上似曾相識的氣味。這次，提醒他方向的是一排花的顏色。'],
-  [11, 9, '送信小孩跑來時，上衣口袋裡裝了幾張摺皺的送貨條。他為自己弄丟東西感到難過。屹耳把紙盒接過來，請他一起畫地圖。他們各畫一半，最後在紙盒中央畫了同一棵樹。'],
-  [11, 10, '老闆把失物簿平攤在你們中間，每翻一頁就輕輕按住紙角。屹耳看到那麼多人把別人的東西送回來，突然覺得自己的尾巴雖然不在身邊，好像一路都有誰照顧著。'],
-  [2, 12, '臨走前，維尼回過頭數了數燈籠。三盞都在，像是站在不遠處和他揮手的朋友。小豬在第一張老街地圖上加了一道折線，這樣不管從車站或車道回來，他們都找得到麵攤的位置。'],
-  [12, 3, '小豬沿著枕木數起從前車廂會經過的地方。數到一半，他聽見一輛單車叮了叮車鈴，便把手收回來揮一揮。屹耳說換一種用途的老橋，也許最喜歡聽到這樣的新聲音。'],
-  [8, 12, '白鷺鷥把喙藏進肩背，和你們同時等著風變小。河面有一條亮亮的紋路慢慢展開，像有人把一封長信打開給大家讀。這時屹耳看見那一根灰毛，終於能確定尾巴真的就在不遠處。'],
-  [12, 3, '兩條地面線在木牌下碰頭，維尼一腳站一邊，請小豬替他拍張照。小豬退了兩步才把河和山都裝進畫面。屹耳覺得兩種顏色排在一起挺好看，像今天認識的朋友，從不同地方慢慢走到同一座橋上。'],
-  [3, 13, '小豬伸手接住尾巴時，連呼吸都變輕了。維尼守在木欄邊，屹耳用一隻後腳踩住他們剛拾來的紙盒。蝴蝶結這次鬆得剛剛好，小豬還能照原來的樣子，重新在左邊綁上兩個結。'],
-  [7, 13, '相機喀嚓一聲，屹耳這才發現自己一直在笑。他們把出發時的照片和現在的照片放在明信片兩邊，中間留給火車、稻浪和熱湯。維尼推開門，望著玉里車站的方向，想像另一位旅人正從火車上抬頭。'],
+function sceneSource(index) {
+  return ASSETS.books[index] ?? ASSETS.flip[index - ASSETS.books.length];
+}
+
+const bookPassages = [
+  '維尼把四隻腳的椅子搬到窗旁，自己卻只坐了半張。屹耳說，他每次擔心一件事，就會盯著那件事應該在的地方。於是維尼請他一起看窗外，兩人看見了原先都沒注意到的光。',
+  '小豬用指頭敲了三下車票，替每一幅畫留出一點空白。「我們說得快，風也跑得快。圖和圖之間，說不定剛好藏著蝴蝶結。」屹耳第一次覺得，不知道下一站會發生什麼，也可以令人開心。',
+  '有一陣子大家都不說話。海的藍、隧道的褐、稻田的綠，在同一張紙上接了起來。維尼發現窗外跑得很快，自己卻可以慢慢看。他替最後一格畫了兩座山，也記下了坐在窗旁的朋友。',
+  '阿姨把信封放進維尼的手心，待他握穩才把手鬆開。「如果白鷺鷥問我什麼時候回來，你就說，等稻子再黃一點。」信裡是阿姨用三個下午畫完的田景，她還記得白鷺鷥最常走過哪一塊田。',
+  '車掌回到車頭前，替大家把窗簾往旁邊拉開。原來同一扇窗能裝下海，也能裝下山脈和紅鐵橋。小豬趕緊往手記上多加一格，專門畫大家一起擠在窗前的樣子。',
+  '白鷺鷥讀信讀到一半，踮腳望向你們來的方向。信裡說稻田貼在山腳，就像一塊曬得暖暖的拼布。屹耳順著牠目光看去，終於明白牠為什麼願意沿田埂一直陪他找。',
+  '小豬把手掌放在欄杆上，摸到火車過去時留下的震動。等火車走遠，橋洞底下又傳來水聲。那三聲回音原先聽起來很像，仔細聽卻各有去處，好像每一位朋友說起玉里，都記得不同的角落。',
+  '風車裝好的那一刻，叔叔舉高了手，把風車轉給小豬看。小豬原先想讓它轉得很快，後來覺得慢一點也好，這樣才看得清每片葉子的顏色。他們把手放低，一起等下一陣風。',
+  '明信片的角落磨白了，畫碗的藍色倒很清楚。維尼想，也許有些地址是用鼻子記的。小豬說，自己記得的是店門前椅腳上的一點紅漆。兩個人循各自記得的方向，最後走到同一條街。',
+  '陽光斜下來，路上的三道影子被拉得很長。屹耳發現自己的影子每走一步都還跟著他，便原諒了那條跑得更遠的尾巴。維尼替他按住站牌下那張紙，好讓他把最後一行慢慢念完。',
+  '常來的客人把小凳子讓給了屹耳，說自己站著喝湯也很好。維尼一邊替小豬撕開免洗筷的紙套，一邊看老闆的湯勺在碗間忙。當每個人都捧到一點溫熱的東西，屹耳決定等大家吃完再繼續找。',
+  '花店阿姨把花盆移到不曬的地方，請維尼也把鼻子湊過來。小豬忽然想起列車裡聞到的青草味，原來到了一座陌生的城鎮，也能遇見早上似曾相識的氣味。這次，提醒他方向的是一排花的顏色。',
+  '送信小孩跑來時，上衣口袋裡裝了幾張摺皺的送貨條。他為自己弄丟東西感到難過。屹耳把紙盒接過來，請他一起畫地圖。他們各畫一半，最後在紙盒中央畫了同一棵樹。',
+  '老闆把失物簿平攤在你們中間，每翻一頁就輕輕按住紙角。屹耳看到那麼多人把別人的東西送回來，突然覺得自己的尾巴雖然不在身邊，好像一路都有誰照顧著。',
+  '臨走前，維尼回過頭數了數燈籠。三盞都在，像是站在不遠處和他揮手的朋友。小豬在第一張老街地圖上加了一道折線，這樣不管從車站或車道回來，他們都找得到麵攤的位置。',
+  '小豬沿著枕木數起從前車廂會經過的地方。數到一半，他聽見一輛單車叮了叮車鈴，便把手收回來揮一揮。屹耳說換一種用途的老橋，也許最喜歡聽到這樣的新聲音。',
+  '白鷺鷥把喙藏進肩背，和你們同時等著風變小。河面有一條亮亮的紋路慢慢展開，像有人把一封長信打開給大家讀。這時屹耳看見那一根灰毛，終於能確定尾巴真的就在不遠處。',
+  '兩條地面線在木牌下碰頭，維尼一腳站一邊，請小豬替他拍張照。小豬退了兩步才把河和山都裝進畫面。屹耳覺得兩種顏色排在一起挺好看，像今天認識的朋友，從不同地方慢慢走到同一座橋上。',
+  '小豬伸手接住尾巴時，連呼吸都變輕了。維尼守在木欄邊，屹耳用一隻後腳踩住他們剛拾來的紙盒。蝴蝶結這次鬆得剛剛好，小豬還能照原來的樣子，重新在左邊綁上兩個結。',
+  '相機喀嚓一聲，屹耳這才發現自己一直在笑。他們把出發時的照片和現在的照片放在明信片兩邊，中間留給火車、稻浪和熱湯。維尼推開門，望著玉里車站的方向，想像另一位旅人正從火車上抬頭。',
 ];
 
 // Each option can reuse an illustration of the clue behind it.
@@ -575,6 +599,29 @@ const comparisonPuzzles = {
   13: ['哪兩件粉紅物品能讓你比出有沒有打結？', [1, 2], '一條是沒打過結的緞帶，另一條繫著屹耳認得的粉紅雙結。'],
   17: ['哪兩張木牌代表在橋上碰面的兩邊？', [0, 1], '淡綠指向歐亞板塊，淡藍指向菲律賓海板塊。兩個方向會碰在一起。'],
 };
+
+const pictureObservations = [
+  ['屹耳在窗邊拿著什麼？', ['一個空蜂蜜罐', '一張相片', '一支紅風車'], 1, '才發現尾巴不見時，他還緊緊拿著那張出發照。'],
+  ['隧道裡，天光從哪裡照進來？', ['頭頂的一盞燈', '地上的一張票', '遠處的隧道出口'], 2, '留意畫面裡最亮的地方。出口外的光能讓大家重新看見窗景。'],
+  ['海岸的綠崖下方是什麼景色？', ['藍色的海浪', '一大片稻田', '兩道紅色橋拱'], 0, '窗外的白浪一段一段接起來，像小豬在地圖第一格畫的線。'],
+  ['阿姨把什麼交給維尼？', ['一張藍色車票', '一封灰色的信', '一碗熱麵'], 1, '她把信送到維尼手上，託他代替自己到紅橋邊看看。'],
+  ['哪兩種景色分別畫在窗邊的小卡上？', ['麵攤和腳踏車', '車站大鐘和木路牌', '隧道和紅鐵橋'], 2, '在隧道變亮之後，列車就往那座雙紅拱的橋前進。'],
+  ['稻田裡是哪一位站在信封旁？', ['白鷺鷥', '小豬', '屹耳'], 0, '沿著細長的白色羽毛看，就能找到信封真正的收件人。'],
+  ['是誰靠在紅拱橋旁聽回音？', ['老街修車人', '維尼', '小豬'], 2, '小豬就在橋墩旁，靜靜地聽著自己的聲音從水面傳回來。'],
+  ['桌上的幾張彩紙摺出了什麼？', ['一對小翅膀', '一支紙風車', '一隻紙船'], 1, '竹柄、彩紙和一根小小的針湊在一起，等風來了就能轉。'],
+  ['明信片上，藍邊碗旁畫了幾盞紅燈籠？', ['三盞', '兩盞', '四盞'], 0, '三盞燈籠是麵攤門前的記號，也是明信片要送到的地址。'],
+  ['除了腳踏車輪，畫裡還有哪個圓圓的東西？', ['一碗玉里麵', '一個蜂蜜罐', '車站大鐘'], 2, '大鐘站得比腳踏車高，陽光把它的影子拖到了路上。'],
+  ['維尼和小豬一起望著什麼？', ['紙箱裡的包裹', '麵攤上的熱麵', '花店外的藍繡球'], 1, '熱氣從碗裡慢慢升起，他們先坐下來歇一會兒。'],
+  ['老街邊擺著哪些顏色的花？', ['黃、藍和粉紅', '只有白色', '紅、橘和紫黑'], 0, '黃菊、藍繡球和粉紅日日春，把三個地方連成了一條街。'],
+  ['桌上的包裹，有一個是用什麼樣的紙包的？', ['黑白報紙', '藍色條紋紙', '粉紅印花紙'], 2, '這一包的花樣好認，送信小孩說另一個包裹才是從花店取走的。'],
+  ['失物簿旁邊有什麼可以幫忙看清楚字？', ['一盞紅燈籠', '一副眼鏡', '一個車鈴'], 1, '矮矮的桌上放著眼鏡，老闆戴上它，才能把遺失的東西一件件記清楚。'],
+  ['維尼面前的木牌畫著什麼？', ['腳踏車輪', '一根白羽毛', '一座車站鐘'], 0, '老街轉角看到車輪記號，就知道玉富自行車道快到了。'],
+  ['綠色欄杆旁停著什麼交通工具？', ['三節火車車廂', '一艘木船', '腳踏車'], 2, '以前的火車把這裡讓給了漫步的人，也讓給經過的腳踏車。'],
+  ['腳踏車手把邊的布條是什麼花色？', ['粉紅色印花', '藍色小格子', '金黃色直條'], 1, '這條藍格布飄得很高。屹耳要找的則是粉紅色、打了兩個結的那一條。'],
+  ['兩條引向木牌的地面線是哪兩種顏色？', ['淡藍和淡綠', '暗紅和灰黑', '象牙白和深紫'], 0, '兩條顏色在柱腳碰面，正好是你們要仔細找的地方。'],
+  ['小豬接住的尾巴上有什麼？', ['一枚紅色郵戳', '粉紅緞帶', '一根白羽毛'], 1, '蝴蝶結原來還在！他握得輕輕的，讓原先的兩個結都能留住。'],
+  ['大家在橋上排好位置時，小豬在操作什麼？', ['一個腳踏車鈴', '一盞桌燈', '一台相機'], 2, '出發時拍過一張，抵達玉里也要拍一張。這次大家和尾巴一起入鏡。'],
+];
 
 function openReader(reducedMotion, query) {
   const reader = document.getElementById('reader');
@@ -621,10 +668,6 @@ function openReader(reducedMotion, query) {
     return part === 1 ? null : flipScenes[Math.floor((target - 1) / 3)][part / 2];
   }
 
-  function artSource(index) {
-    return ASSETS.books[index] ?? ASSETS.flip[index - ASSETS.books.length];
-  }
-
   function prepareNextPages() {
     const neighbors = [page - 2, page - 1, page + 1, page + 2].filter(target => target >= 0 && target < total);
     const nearbyArt = new Set(neighbors.map(pageArt).filter(index => index >= ASSETS.books.length));
@@ -635,7 +678,7 @@ function openReader(reducedMotion, query) {
       if (upcoming.has(index)) continue;
       const picture = new Image();
       picture.fetchPriority = 'low';
-      picture.src = artSource(index);
+      picture.src = sceneSource(index);
       upcoming.set(index, picture);
     }
   }
@@ -678,7 +721,7 @@ function openReader(reducedMotion, query) {
     } else if (part === 0) {
       const quote = tag('p', null, 'reader-quote');
       quote.append(tag('strong', story.opening[0]), document.createElement('br'), story.opening[1]);
-      writing.append(quote, tag('p', bookPages[index][2]));
+      writing.append(quote, tag('p', bookPassages[index]));
     } else if (part === 1) {
       const clues = tag('ul', null, 'comic-dialogues');
       story.clues.forEach(([object, speaker, line], clue) => {
@@ -698,7 +741,7 @@ function openReader(reducedMotion, query) {
     } else {
       const visual = tag('figure', null, 'reader-figure');
       const isPanorama = art === 4 || art === 5;
-      visual.append(illustration(artSource(art), bookArtAlts[art], isPanorama ? 1000 : 720, isPanorama ? 332 : 480));
+      visual.append(illustration(sceneSource(art), bookArtAlts[art], isPanorama ? 1000 : 720, isPanorama ? 332 : 480));
       paper.replaceChildren(visual, writing);
     }
     prepareNextPages();
@@ -821,6 +864,7 @@ function readProgress() {
       clues: Array.from({ length: 3 }, (_, i) => item?.clues?.[i] === true),
       stamps: Array.from({ length: STAMPS }, (_, i) => item?.stamps?.[i] === true),
       solved: item?.solved === true,
+      photo: item?.photo === true,
       x: Number.isFinite(item?.x) ? Math.max(64, item.x) : 64,
     };
   });
@@ -886,7 +930,9 @@ function makeWorld(index) {
     }
     stamps.push({ x, y: GROUND - levels * 46 - 30, i });
   }
-  return { length, clues, platforms, stamps, exit: { kind: 'exit', x: length - 103, label: '解開本話謎題' } };
+  const photo = { kind: 'photo', x: Math.round((clues[1].x + clues[2].x) / 2), label: '插畫觀察站' };
+  const exit = { kind: 'exit', x: length - 103, label: '解開本話謎題' };
+  return { length, clues, platforms, stamps, photo, exit, markers: [...clues, photo, exit] };
 }
 
 function stopInputs() {
@@ -911,6 +957,7 @@ function loadChapter(index) {
   $('place').textContent = districts[area];
   $('speaker').textContent = chapter.opening[0];
   $('opening').textContent = chapter.opening[1];
+  $('chapter-art').src = sceneSource(flipScenes[index][0]);
   updateDistance();
   $('route').replaceChildren(...stops.map((stop, i) => {
     const li = document.createElement('li');
@@ -921,6 +968,7 @@ function loadChapter(index) {
   }));
   updateStamps();
   updateClueShelf();
+  updateAlbumLabel();
   updateNearby();
   save();
 }
@@ -966,11 +1014,12 @@ function updateClueShelf() {
 }
 
 function updateNearby() {
-  const target = [...world.clues, world.exit].find(item => Math.abs(item.x - player.x) <= RANGE);
+  const target = world.markers.find(item => Math.abs(item.x - player.x) <= RANGE);
   nearby = target;
   const found = record.clues.filter(Boolean).length;
   let text = `找到 ${found} / ${world.clues.length} 條線索 · 跟著路上的星星往前走`;
   if (target?.kind === 'clue') text = `查找「${target.label}」${record.clues[target.i] ? ' · 可重讀' : ''}`;
+  if (target?.kind === 'photo') text = record.photo ? '查看已收錄的插畫' : '查找「插畫觀察站」· 可收進旅途相簿';
   if (target?.kind === 'exit') text = record.solved ? '查找以重看本話結尾' : `查找以解讀最後線索 · ${found} / ${world.clues.length}`;
   if (text !== statusText) {
     $('status').textContent = text;
@@ -1009,11 +1058,112 @@ function openPanel(title, book = false) {
   dialog.scrollTop = 0;
 }
 
+function storyImage(art, decorative = false) {
+  const image = document.createElement('img');
+  if (decorative) image.loading = 'lazy';
+  image.src = sceneSource(art);
+  image.alt = decorative ? '' : bookArtAlts[art];
+  image.decoding = 'async';
+  image.draggable = false;
+  return image;
+}
+
+function storyFigure(art, captionText) {
+  const figure = document.createElement('figure');
+  figure.className = 'book-image';
+  figure.append(storyImage(art));
+  if (captionText) {
+    const caption = document.createElement('figcaption');
+    caption.textContent = captionText;
+    figure.append(caption);
+  }
+  return figure;
+}
+
+function illustratedNote(text, mascot, className) {
+  const note = document.createElement('div');
+  note.className = 'game-illustrated-note';
+  const bear = document.createElement('img');
+  bear.src = ASSETS.mascots[mascot];
+  bear.alt = '';
+  const copy = document.createElement('p');
+  copy.className = className;
+  copy.textContent = text;
+  note.append(bear, copy);
+  body.append(note);
+}
+
+function showOpening() {
+  const index = progress.index;
+  openPanel(`第 ${index + 1} 話・${chapter.title}`, true);
+  body.append(storyFigure(flipScenes[index][0], districts[area]));
+  illustratedNote(`${chapter.opening[0]}　${chapter.opening[1]}`, 0, 'reader-quote');
+  addButton('繼續探索', () => dialog.close());
+}
+
+function photoCount() {
+  return progress.records.filter(item => item.photo).length;
+}
+
+function updateAlbumLabel() {
+  $('open-album').textContent = `旅途相簿 ${photoCount()} / ${chapters.length}`;
+}
+
+function showSavedPhoto(index, fromAlbum = false) {
+  openPanel(fromAlbum ? `第 ${index + 1} 話・相簿留影` : '已收進旅途相簿', true);
+  body.append(storyFigure(flipScenes[index][0], chapters[index].title));
+  illustratedNote(pictureObservations[index][3], 3, 'reader-quote');
+  addButton(fromAlbum ? '返回相簿' : '繼續探索', fromAlbum ? showAlbum : () => dialog.close());
+  if (!fromAlbum) addButton('翻看旅途相簿', showAlbum, body, 'plain');
+}
+
+function showObservation() {
+  const index = progress.index;
+  if (record.photo) { showSavedPhoto(index); return; }
+  const [question, answers, correct] = pictureObservations[index];
+  openPanel('插畫觀察站', true);
+  body.append(storyFigure(flipScenes[index][0]));
+  illustratedNote(question, 1, 'lead');
+  const choices = document.createElement('div');
+  choices.className = 'observation-choices';
+  body.append(choices);
+  const note = puzzleNote();
+  answers.forEach((answer, choice) => addButton(answer, () => {
+    if (choice !== correct) {
+      note.textContent = '再看看插畫，留意題目問的那個細節。';
+      return;
+    }
+    record.photo = true;
+    record.x = player.x;
+    save();
+    updateAlbumLabel();
+    updateNearby();
+    showSavedPhoto(index);
+  }, choices, 'choice'));
+}
+
+function showAlbum() {
+  openPanel('旅途相簿', true);
+  illustratedNote(`已收錄 ${photoCount()} / ${chapters.length} 張。到每一話的插畫觀察站，就能收集當地的留影。`, 2, 'lead');
+  const list = document.createElement('ol');
+  list.className = 'album-grid';
+  chapters.forEach((entry, index) => {
+    const tile = document.createElement('li');
+    const collected = progress.records[index].photo;
+    const button = addButton(`第 ${index + 1} 話・${collected ? entry.title : '尚未收錄'}`, () => showSavedPhoto(index, true), tile, 'album-card');
+    button.disabled = !collected;
+    if (collected) button.prepend(storyImage(flipScenes[index][0], true));
+    list.append(tile);
+  });
+  body.append(list);
+}
+
 function showEnding(page = 0) {
   const final = progress.index === chapters.length - 1;
   const nextIndex = progress.index + 1;
   const bonus = record.stamps.every(Boolean);
-  const [firstArt, secondArt, passage] = bookPages[progress.index];
+  const [firstArt, secondArt] = flipScenes[progress.index];
+  const passage = bookPassages[progress.index];
   const amount = bonus ? 3 : 2;
   const lastPage = amount - 1;
   const art = page === 0 ? firstArt : secondArt;
@@ -1022,14 +1172,7 @@ function showEnding(page = 0) {
   openPanel(`第 ${progress.index + 1} 話・故事書`, true);
   const leaf = document.createElement('article');
   leaf.className = 'book-leaf';
-  const figure = document.createElement('figure');
-  figure.className = 'book-image';
-  const image = document.createElement('img');
-  image.src = ASSETS.books[art];
-  image.alt = bookArtAlts[art];
-  const caption = document.createElement('figcaption');
-  caption.textContent = districts[area];
-  figure.append(image, caption);
+  const figure = storyFigure(art, districts[area]);
   const writing = document.createElement('div');
   writing.className = 'book-passage';
   const heading = document.createElement('h3');
@@ -1241,6 +1384,7 @@ function addPuzzleClues() {
 
 function interact() {
   if (!nearby || dialog.open) return;
+  if (nearby.kind === 'photo') { showObservation(); return; }
   if (nearby.kind === 'exit') { showPuzzle(); return; }
   const { i } = nearby;
   if (!record.clues[i]) {
@@ -1261,6 +1405,7 @@ function showJournal() {
     if (record.clues[index]) appendClue(body, index);
   });
   if (record.solved) addButton('重讀本話故事書', () => showEnding());
+  addButton('翻看旅途相簿', showAlbum, body, 'plain');
   if (record.stamps.every(Boolean)) {
     addText('✿ 本話明信片', 'arc-title');
     addText(chapter.extra, 'win-card');
@@ -1419,9 +1564,9 @@ function drawWorld() {
     ctx.fillStyle = '#794226';
     ctx.fillText('✿', stamp.x, stamp.y + 1);
   }
-  for (const item of [...world.clues, world.exit]) {
+  for (const item of world.markers) {
     if (item.x < camera - 130 || item.x > camera + viewWidth + 130) continue;
-    const checked = item.kind === 'clue' ? record.clues[item.i] : record.solved;
+    const checked = item.kind === 'clue' ? record.clues[item.i] : item.kind === 'photo' ? record.photo : record.solved;
     const active = nearby === item;
     ctx.fillStyle = '#644a35';
     ctx.fillRect(item.x - 2, GROUND - 47, 4, 47);
@@ -1430,9 +1575,9 @@ function drawWorld() {
       const safe = Math.min(camera + viewWidth - 100, Math.max(camera + 100, item.x));
       drawPill(item.label, safe, GROUND - 130, true);
     }
-    const miniature = item.kind === 'clue' ? clueImages[item.i] : null;
+    const miniature = item.kind === 'clue' ? clueImages[item.i] : item.kind === 'photo' ? $('chapter-art') : null;
     if (ready(miniature)) drawClueTile(miniature, item.x, GROUND - 56, active, checked);
-    else drawPill(checked ? '✓' : item.kind === 'exit' ? '◆' : '✦', item.x, GROUND - 56, active);
+    else drawPill(checked ? '✓' : item.kind === 'exit' ? '◆' : item.kind === 'photo' ? '▣' : '✦', item.x, GROUND - 56, active);
   }
   if (area === 3 && progress.index >= 18 && ready(donkey)) {
     const x = world.length - 190;
@@ -1613,6 +1758,8 @@ $('jump').addEventListener('pointerdown', event => { if (event.button === 0) { e
 $('jump').addEventListener('click', event => { if (event.detail === 0) jump(); });
 $('interact').addEventListener('click', interact);
 $('journal').addEventListener('click', showJournal);
+$('read-opening').addEventListener('click', showOpening);
+$('open-album').addEventListener('click', showAlbum);
 $('read-story').addEventListener('click', () => showEnding());
 $('close-dialog').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => interactionOrigin?.focus());
